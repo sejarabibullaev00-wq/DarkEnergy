@@ -1,3 +1,5 @@
+import { readRaw, writeRaw } from './storage';
+
 const STORAGE_KEY = 'badland-clone-progress-v1';
 
 export interface Progress {
@@ -12,7 +14,7 @@ const DEFAULT_PROGRESS: Progress = {
 
 export function loadProgress(): Progress {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readRaw(STORAGE_KEY);
     if (!raw) return { ...DEFAULT_PROGRESS };
     return { ...DEFAULT_PROGRESS, ...(JSON.parse(raw) as Partial<Progress>) };
   } catch {
@@ -21,5 +23,10 @@ export function loadProgress(): Progress {
 }
 
 export function saveProgress(progress: Progress): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  try {
+    const serialized = JSON.stringify(progress);
+    if (typeof serialized === 'string') writeRaw(STORAGE_KEY, serialized);
+  } catch (error) {
+    console.warn('[progress] Не удалось сериализовать прогресс.', error);
+  }
 }
